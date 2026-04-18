@@ -1489,8 +1489,22 @@ function selectStock(el,yf,name,sector,sym){
   setT('c-sym',sym+' ');setT('c-full',name);setT('c-sector',sector+' · NSE/BSE');
   setT('c-exchange','NSE');
   const pin=document.getElementById('c-pin-top');if(pin)pin.style.display=pinnedItems.find(p=>p.sym===sym)?'inline':'none';
+  // ✅ Mobile mein Analysis screen kholo
+  if(window.innerWidth<=900) showMobView('center');
   if(indiaData[yf])renderIndiaCenter(yf);
-  else{fetchYF(yf).then(d=>{if(d){indiaData[yf]={meta:d.meta,prices:d.prices,ai:computeAI(d.meta.regularMarketPrice||100,d.meta.fiftyTwoWeekHigh||200,d.meta.fiftyTwoWeekLow||50,0,0,1e6,1e6),price:d.meta.regularMarketPrice||100,chg:0,sym,name};renderIndiaCenter(yf);}});}
+  else{
+    // Use sample data first for instant display
+    const s=INDIA_STOCKS.find(x=>x.yf===yf);
+    if(s){
+      const sp={RELIANCE:2847,TCS:3920,ONGC:274,HDFCBANK:1642,INFY:1478,BPCL:312,ICICIBANK:1087,ADANIPORTS:1234,WIPRO:462,TATAMOTORS:967};
+      const sc={RELIANCE:1.2,TCS:0.8,ONGC:2.1,HDFCBANK:-0.4,INFY:1.5,BPCL:3.2,ICICIBANK:0.9,ADANIPORTS:1.8,WIPRO:0.6,TATAMOTORS:-0.3};
+      const price=sp[sym]||1000, chg=sc[sym]||0;
+      const ai=computeAI(price,price*1.3,price*0.7,chg,chg*2.5,1e6,1e6);
+      indiaData[yf]={meta:{regularMarketPrice:price,chartPreviousClose:price*(1-chg/100),fiftyTwoWeekHigh:price*1.3,fiftyTwoWeekLow:price*0.7,regularMarketVolume:1e6,regularMarketDayHigh:price*1.01,regularMarketDayLow:price*0.99},prices:[price],ai,price,chg,sym,name};
+      renderIndiaCenter(yf);
+    }
+    fetchYFSingle(yf).then(d=>{if(d){indiaData[yf]={meta:d.meta,prices:d.prices,ai:computeAI(d.meta.regularMarketPrice||100,d.meta.fiftyTwoWeekHigh||200,d.meta.fiftyTwoWeekLow||50,0,0,1e6,1e6),price:d.meta.regularMarketPrice||100,chg:0,sym,name};renderIndiaCenter(yf);}});
+  }
 }
 
 function selectCrypto(el,id,sym,name,type){
@@ -1498,6 +1512,8 @@ function selectCrypto(el,id,sym,name,type){
   el.classList.add('active');
   currentCryptoId=id;currentCryptoSym=sym;
   setT('c-sym',sym+' / USD ');setT('c-full',name);setT('c-sector',type+' · 24H Global · CoinGecko Live');
+  // ✅ Mobile mein Analysis screen kholo
+  if(window.innerWidth<=900) showMobView('center');
   setT('c-exchange','GLOBAL');
   const pin=document.getElementById('c-pin-top');if(pin)pin.style.display=pinnedItems.find(p=>p.sym===sym)?'inline':'none';
   if(Object.keys(cryptoData).length>0)renderCryptoCenter();
